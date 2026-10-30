@@ -1,12 +1,15 @@
 # 代码结构重构方案
 
 > 目标：让 `enhance.js` 从「2200 行单文件」演进为「多文件源码 + 构建产物」，便于长期维护（尤其是 AI Agent 参与开发）。
+>
+> **现状（2026-10-31）**：Phase 1–3 已完成——源码已拆分到 `src/`，产物由 `build.js` 生成并入库；
+> Phase 4（命名空间收口）与 Phase 5（采集脚本迁移）仍待办。升级到 Vite 的路径保留在第八节。
 
 ---
 
 ## 一、为什么要拆
 
-| 问题 | 单文件现状 |
+| 问题 | 迁移前（单文件） |
 |---|---|
 | 改动定位难 | 改一个面板要在 2200 行里搜索上下文 |
 | UI 不一致 | CSS 散落在 `<style>` 注入、`cssText`、逐属性赋值三处，共 5 处样式入口 |
@@ -24,7 +27,7 @@
 
 ### 方案 B：Vite
 
-能力最完整（ESM、TS、HMR、tree-shaking），但引入构建依赖与配置成本。对本仓库体量（~2200 行）收益边际不高。
+能力最完整（ESM、TS、HMR、tree-shaking），但引入构建依赖与配置成本。对本仓库迁移前的体量（~2200 行）收益边际不高。
 
 ### 方案 C：油猴原生 `@require` 远程加载 ❌ 不采用
 
@@ -60,22 +63,25 @@
 
 ```
 build.js                    # 零依赖构建：拼 meta + 各源文件 + CSS
-verify.js                   # 产物等价性校验（确保迁移不丢代码）
+verify.js                   # 产物等价性校验（需传入迁移前的基线文件）
 src/
-  meta.txt                  # userscript 头（@match / @grant / @connect）
+  meta.txt                  # userscript 头（@version / @match / @grant / @connect）
   core/
     config.js               # 配置项、数据源镜像、培养方案版本适配
     logging.js              # 日志面板 UI 与 Logger
     cache.js                # 本地缓存管理
-    bootstrap.js            # 延迟初始化
+    bootstrap.js            # 日志延迟初始化、推广横幅初始化
     qiangzhi.js             # 强智科技页面检测
+    networkNotice.js        # 校园网访问限制提示
     dataSource.js           # 远程数据加载与课程映射
     courseEnhance.js        # 表格增强（大纲/类别标签）
     loginKeepAlive.js       # 登录状态保活
-    main.js                 # 入口 init
+    main.js                 # 入口 init（同时闭合模块一的 IIFE）
   ui/
+    theme.css               # 设计变量（色板 / 圆角 / 阴影 / 字号 / z-index 分层）
+    base.css                # 按钮、关闭按钮、面板、徽章等原子类
     modal.js                # 统一弹窗
-    drag.js                 # 拖拽能力
+    drag.js                 # 拖拽能力（挂载 window.NJUI）
     promoBanner.js          # 推广提示
     creditsPanel.js         # 学分统计悬浮窗
   evaluate/                 # 自动评教模块（原模块二）
@@ -84,7 +90,10 @@ src/
 dist/
   enhance.user.js           # 构建产物（入库，供 jsDelivr 引用）
 enhance.js                  # 根目录副本（兼容历史安装链接）
+.github/workflows/build.yml # CI：构建 + 语法检查 + 产物同步校验 / tag 发版
 ```
+
+JS 源文件共 21 个（core 10 / ui 4 / evaluate 7），另有 2 个 CSS 与 `meta.txt`。
 
 ---
 
@@ -94,13 +103,15 @@ enhance.js                  # 根目录副本（兼容历史安装链接）
 2. **现阶段共享同一作用域** —— 各文件拼接后处于同一个 IIFE 内，`build.js` 中的 `SOURCES` 顺序不可随意调整（被依赖的定义必须排在调用者之前）
    > 待后续将各文件改造为 `(function (App) { ... })(window.NJApp = window.NJApp || {});` 的命名空间形式后，此约束解除
 3. **样式只写在 `.css` 文件里**，由构建注入；**禁止**在 JS 中新增 `cssText` 或 `<style>` 拼接
+   > 现状：`logging.js`、`evaluate/style.js` 与部分弹窗仍以内联 `<style>` / `cssText` 注入，
+   > 属 Phase 2 的历史遗留，改到对应文件时再逐步收拢进 `ui/*.css`
 
 ---
 
 ## 五、迁移路线图
 
 - [x] **Phase 1 · 结构迁移**
-      按分区逐行切分为 20 个源文件，`npm run verify` 校验「基线代码行 0 丢失」
+      按分区逐行切分为 21 个 JS + 2 个 CSS，`npm run verify` 校验「基线代码行 0 丢失」
 - [x] **Phase 2 · UI 统一**
       新增 `src/ui/theme.css`（色板 / 圆角 / 阴影 / 字号 / z-index 分层）与 `base.css`（按钮、关闭按钮、面板、徽章、提示条原子类）；
       统一弹窗、学分统计窗、日志面板、评教面板均改用设计变量取色
@@ -117,9 +128,9 @@ enhance.js                  # 根目录副本（兼容历史安装链接）
 ## 六、本地开发
 
 ```bash
-npm run build     # 构建 → dist/enhance.user.js + enhance.js
-npm run verify    # 校验产物与基线是否等价（可分步传基线路径）
-npm run check     # 构建 + 语法检查
+npm run build                 # 构建 → dist/enhance.user.js + enhance.js
+npm run check                 # 构建 + 语法检查
+npm run verify -- <基线文件>   # 可选：按行比对产物与迁移前基线（基线不入库，需自备）
 ```
 
 修改流程：
