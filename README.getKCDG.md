@@ -59,10 +59,14 @@
 
 - 将新生成的 json 上传至服务器
 
-    然后将用户脚本中的分类数据地址替换为新的链接，例如：
+    若使用自建镜像，请修改源码中的数据源列表（[`src/core/config.js`](./src/core/config.js) 的 `OUTLINE_URLS`），
+    再执行 `npm run build` 重新生成脚本；直接改 `enhance.js` 或 `dist/enhance.user.js` 会在下次构建时被覆盖：
 
     ```js
-        const OUTLINE_URL = 'https://fastly.jsdelivr.net/gh/NJUST-OpenLib/NJUST-JWC-Enhance@latest/data/kcdg.json'
+        const OUTLINE_URLS = [
+            'https://your-mirror.example.com/data/kcdg.json',
+            // ...其余镜像（官方主站 / jsDelivr / GitHub Raw）
+        ];
     ```
 
-- 或，提交 Pull Request 更新本项目的 `data/kcdg.json`
+- 或，提交 Pull Request 更新本项目的 `data/kcdg.json`（脚本运行时远程加载该文件，无需重新构建）

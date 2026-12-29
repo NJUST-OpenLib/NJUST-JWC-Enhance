@@ -67,15 +67,17 @@
 
 如果你发现已有的 `xxk.json` 版本已过时，可以按照上述方法重新生成，并进行如下操作：
 
-- 上传至服务器
-
-
-然后将用户脚本中的分类数据地址替换为新的链接，例如：
+- 提交 Pull Request 更新本项目的 `data/xxk.json`（脚本运行时远程加载，改数据**不需要重新构建**）
+- 若使用自建镜像，则修改源码中的数据源列表（[`src/core/config.js`](./src/core/config.js) 的
+  `CATEGORY_URL_TEMPLATES`），再执行 `npm run build` 重新生成脚本；直接改 `enhance.js` /
+  `dist/enhance.user.js` 会在下次构建时被覆盖：
 
 ```js
-const CATEGORY_URL = 'https://fastly.jsdelivr.net/gh/NJUST-OpenLib/NJUST-JWC-Enhance@latest/data/xxk.json';
+const CATEGORY_URL_TEMPLATES = [
+    'https://your-mirror.example.com/data/xxk.json',
+    // ...其余镜像（官方主站 / jsDelivr / GitHub Raw）
+];
 ```
-- 或提交 Pull Request 更新本项目的 `data/xxk.json`
 
 ---
 
@@ -88,7 +90,7 @@ const CATEGORY_URL = 'https://fastly.jsdelivr.net/gh/NJUST-OpenLib/NJUST-JWC-Enh
 | 文件 | 课程清单 | 分类口径 | 适用人群 |
 |---|---|---|---|
 | `xxk.json`（脚本默认） | 2026 版最新课表，742 门 | 2026 版 | 2026 级起、执行新版方案的同学 |
-| `xxk_2026.json` | 同上 | 2026 版 | 与 `xxk.json` 内容一致，供显式指定版本使用 |
+| `xxk_2026.json` | 同上 | 2026 版 | 与 `xxk.json` 内容完全一致的副本，仅供按版本名直连；脚本 2026 口径实际读取 `xxk.json` |
 | **`xxk_2022.json`** | **2026 版最新课表，742 门** | **2022 版** | **执行 2022 版方案的同学（老生学分统计）** |
 | `xxk_2018.json` | 2018 版课表，1066 门 | 2018 版 | 仍执行 2018 版方案的年级 |
 
@@ -131,7 +133,7 @@ const CATEGORY_URL = 'https://fastly.jsdelivr.net/gh/NJUST-OpenLib/NJUST-JWC-Enh
 
 ### 脚本如何决定使用哪一版
 
-脚本（v2.0.1.4 起）会**自动读取学号判断所属培养方案**，无需手动配置。
+脚本（v2.0.2.0 起）会**自动读取学号判断所属培养方案**，无需手动配置。
 
 学号规则（以 `922110800724` 为例）：
 
@@ -169,19 +171,32 @@ const CATEGORY_URL = 'https://fastly.jsdelivr.net/gh/NJUST-OpenLib/NJUST-JWC-Enh
 > 📝 `xxk_2018.json` 采用 2018 版五类体系（自然与科技类 / 人文与艺术类 / 经济与社会类 / 创新与创业类 / 经济与社会类（四史）），
 > 类别名称与 2022、2026 版完全不同，仅适用于执行该版方案的年级。
 
-### 开发者：直接写死数据源
+### 开发者：固定使用某一版数据
 
-若不使用自动识别逻辑，也可以把分类数据源写死为指定版本（注意脚本更新后会被覆盖）：
+自动识别逻辑位于 [`src/core/config.js`](./src/core/config.js)（`detectEnrollment` / `resolveCategoryVersion`）。
+若想让所有同学都走同一版口径，可把 `XXK_VERSION_FILES` 指向固定文件：
 
 ```js
-const CATEGORY_URLS = [
+// src/core/config.js
+const XXK_VERSION_FILES = {
+    '2018': 'xxk_2018.json',
+    '2022': 'xxk_2022.json',
+    '2026': 'xxk_2022.json'   // 临时固定：2026 级也按 2022 版口径统计
+};
+```
+
+也可以直接改镜像列表，让所有版本都拉 2022 版数据：
+
+```js
+const CATEGORY_URL_TEMPLATES = [
     'https://enhance.njust.store/data/xxk_2022.json',
-    'https://enhance.njust.wiki/data/xxk_2022.json',                                                               // 官方主节点
-    'https://fastly.jsdelivr.net/gh/NJUST-OpenLib/NJUST-JWC-Enhance@latest/data/xxk_2022.json',                    // jsDelivr 全球加速
-    'https://testingcf.jsdelivr.net/gh/NJUST-OpenLib/NJUST-JWC-Enhance@latest/data/xxk_2022.json',                 // jsDelivr Cloudflare
-    'https://raw.githubusercontent.com/NJUST-OpenLib/NJUST-JWC-Enhance/refs/heads/main/data/xxk_2022.json'          // GitHub 原始文件（备用）
+    'https://enhance.njust.wiki/data/xxk_2022.json',
+    'https://fastly.jsdelivr.net/gh/NJUST-OpenLib/NJUST-JWC-Enhance@latest/data/xxk_2022.json',
+    // ...其余镜像同理
 ];
 ```
+
+改完请执行 `npm run build` 重新生成脚本；直接改 `enhance.js` 或 `dist/enhance.user.js` 会被下次构建覆盖。
 
 ---
 

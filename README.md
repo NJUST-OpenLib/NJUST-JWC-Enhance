@@ -215,27 +215,37 @@
 
 欢迎提交 Issue、PR 或数据更新：
 
-- `xxk.json`（选修课分类）：当前内置 **2026 版**（2026-09-08 采集），建议每 4 年更新一次（下次约 2030 年）。  
+- `xxk.json`（选修课分类，2026 口径）：当前为 **2026 版**（2026-09-08 采集），建议每 4 年更新一次（下次约 2030 年）。  
   参考[选修课采集流程（README.getXXK.md）](./README.getXXK.md)，完整变更见[2026 版更新记录](./README.getXXK.md#数据版本与更新记录)
 
-- `xxk_2018.json` / `xxk_2022.json` / `xxk_2026.json`：按培养方案版本分别维护的分类数据，
-  用于让不同年级按各自入学时的口径统计选修课类别学分。  
-  详见[多版本数据文件说明](./README.getXXK.md#多版本数据文件说明与适用场景)
+- `xxk_2018.json` / `xxk_2022.json`：按培养方案版本维护的分类数据（前者为 2018 版课表，后者为
+  「最新课表 + 2022 版口径」），用于让不同年级按各自入学时的口径统计选修课类别学分。  
+  脚本按学号自动选用，详见[多版本数据文件说明](./README.getXXK.md#多版本数据文件说明与适用场景)
+
+- `xxk_2026.json`：与 `xxk.json` 内容完全一致的副本，仅供按版本名直连；脚本的 2026 口径实际读取 `xxk.json`，
+  **更新 2026 版数据时请同时覆盖这两份文件**。
 
 - `kcdg.json`（教学大纲映射）：建议每年更新一次  
   参考 [课程大纲采集流程（README.getKCDG.md）](./README.getKCDG.md)
 
 ### 🛠️ 修改脚本代码
 
-脚本源码位于 [`src/`](./src) 目录，已按功能拆分为多个文件；根目录的 `enhance.js` 是构建产物副本，**不要直接修改**。
+源码位于 [`src/`](./src)，按职责拆分为多个文件（`core/` 核心增强、`ui/` 界面与样式、`evaluate/` 自动评教）；
+userscript 头（`@version`、`@match`、`@grant`）在 [`src/meta.txt`](./src/meta.txt)。
+`dist/enhance.user.js` 与根目录 `enhance.js` 都是 `build.js` 生成的产物，**不要直接修改**。
 
 ```bash
-npm run build      # 构建 → dist/enhance.user.js（同时生成根目录副本）
-npm run verify     # 校验构建产物是否丢失代码
+npm run build      # 构建 → dist/enhance.user.js，并在根目录生成 enhance.js 副本
+npm run check      # 构建 + 语法检查（提交前建议执行）
+npm run verify -- <基线文件>   # 可选：按行比对迁移前后的代码，确认没有漏搬
 ```
 
-改动 `src/` 后请执行 `npm run build`，并把 `dist/enhance.user.js` 一并提交（CI 会校验二者是否同步）。
-目录结构与后续迁移计划见[代码结构重构方案](./docs/REFACTOR-PLAN.md)。
+改动 `src/` 后请执行 `npm run build`，并把 `dist/enhance.user.js` 与根目录 `enhance.js` **一起提交**——
+CI（[`.github/workflows/build.yml`](./.github/workflows/build.yml)）会重新构建并校验两份产物是否与源码同步，不同步直接失败。
+
+发布新版本时，请同时更新 [`src/meta.txt`](./src/meta.txt) 的 `@version` 与 `package.json` 的 `version`；
+打 `v*` tag 后由 Actions 自动构建并上传 Release 附件。
+目录结构、源码约定与迁移路线图见[代码结构重构方案](./docs/REFACTOR-PLAN.md)。
 
 > 开发请在独立分支上进行，完成后向 `main` 发起 Pull Request。
 
@@ -273,7 +283,8 @@ npm run verify     # 校验构建产物是否丢失代码
 
 ### 页面上提示框很烦
 
-请参考注释调整脚本代码中对应的通知等级。
+调整 [`src/core/config.js`](./src/core/config.js) 中的 `DEBUG_CONFIG.level`（4=DEBUG / 3=INFO / 2=WARN / 1=ERROR）
+或 `DEBUG_CONFIG.enabled`，重新 `npm run build` 后安装生成的脚本即可。
 
 <div align="center" style="font-size: 0.9em; color: #666;">
   <p>项目由 <a href="https://github.com/NJUST-OpenLib" target="_blank">NJUST OpenLib</a> 社区维护 &nbsp; 
