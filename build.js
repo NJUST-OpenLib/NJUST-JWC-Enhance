@@ -24,6 +24,7 @@ const DIST = path.join(ROOT, 'dist');
 const SOURCES = [
     // 模块一：核心增强
     'core/config.js',            // 配置项、数据源镜像、培养方案版本适配
+    'core/protocolFix.js',       // HTTPS 混合内容兼容（教务硬编码 HTTP 地址升级）
     'core/logging.js',           // 日志面板 UI 与 Logger
     'core/cache.js',             // 本地缓存管理
     'core/bootstrap.js',         // 日志延迟初始化、推广横幅初始化
