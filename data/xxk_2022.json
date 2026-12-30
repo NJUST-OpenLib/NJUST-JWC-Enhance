@@ -1,8 +1,8 @@
 [
   {
-    "course_code": "2022版本",
+    "course_code": "课程号",
     "course_name": "课程名",
-    "category": "分类"
+    "category": "2022版分类"
   },
   {
     "course_code": "00000011",
@@ -1455,11 +1455,6 @@
     "category": "人文素养类"
   },
   {
-    "course_code": "00000593",
-    "course_name": "走进德意志（一）",
-    "category": "人文素养类"
-  },
-  {
     "course_code": "00000594",
     "course_name": "中国美术的历史与鉴赏",
     "category": "艺术审美类"
@@ -1527,6 +1522,71 @@
   {
     "course_code": "00000608",
     "course_name": "表达性艺术与心理调适",
+    "category": "艺术审美类"
+  },
+  {
+    "course_code": "00000609",
+    "course_name": "传统文化经典解读",
+    "category": "人文素养类"
+  },
+  {
+    "course_code": "00000610",
+    "course_name": "微观世界的审美之旅",
+    "category": "艺术审美类"
+  },
+  {
+    "course_code": "00000611",
+    "course_name": "德语入门",
+    "category": "人文素养类"
+  },
+  {
+    "course_code": "00000612",
+    "course_name": "智能应急救援技术及应用",
+    "category": "自然科技类"
+  },
+  {
+    "course_code": "00000613",
+    "course_name": "智能特种制造",
+    "category": "自然科技类"
+  },
+  {
+    "course_code": "00000614",
+    "course_name": "食之美学：营养膳食与体态之美",
+    "category": "艺术审美类"
+  },
+  {
+    "course_code": "00000615",
+    "course_name": "解码地球：从岩石到山海",
+    "category": "自然科技类"
+  },
+  {
+    "course_code": "00000616",
+    "course_name": "AI智能体理论与技术",
+    "category": "自然科技类"
+  },
+  {
+    "course_code": "00000617",
+    "course_name": "博物馆里的中国美学",
+    "category": "艺术审美类"
+  },
+  {
+    "course_code": "00000618",
+    "course_name": "军工文化与设计",
+    "category": "艺术审美类"
+  },
+  {
+    "course_code": "00000619",
+    "course_name": "空气动力前沿探秘：爆轰推进概论",
+    "category": "自然科技类"
+  },
+  {
+    "course_code": "00000620",
+    "course_name": "可信AI技术及应用",
+    "category": "自然科技类"
+  },
+  {
+    "course_code": "00000621",
+    "course_name": "月照千年：中国古典诗歌与东方美学",
     "category": "艺术审美类"
   },
   {
